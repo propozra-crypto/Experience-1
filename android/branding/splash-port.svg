@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#091722"/><stop offset=".54" stop-color="#112a36"/><stop offset="1" stop-color="#07131e"/></linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#173542"/><stop offset="1" stop-color="#0a1c29"/></linearGradient>
+    <radialGradient id="aura"><stop stop-color="#45d9bf" stop-opacity=".2"/><stop offset="1" stop-color="#45d9bf" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#91c9c7" stroke-opacity=".11" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#bg)"/>
+  <rect width="1080" height="1920" fill="url(#grid)" opacity=".42"/>
+  <circle cx="540" cy="650" r="650" fill="url(#aura)"/>
+  <path d="M0 1520H1080M0 1544H1080" stroke="#6c9fa3" stroke-opacity=".13" stroke-width="2"/>
+  <path d="M110 0V1920M970 0V1920" stroke="#6c9fa3" stroke-opacity=".07" stroke-width="2"/>
+  <rect x="238" y="350" width="604" height="604" rx="108" fill="url(#panel)" stroke="#78e7d1" stroke-opacity=".48" stroke-width="3"/>
+  <rect x="260" y="372" width="560" height="560" rx="88" fill="none" stroke="#d5fff3" stroke-opacity=".07" stroke-width="2"/>
+  <image href="launcher.png" x="300" y="412" width="480" height="480"/>
+  <path d="M260 1080H820" stroke="#6fe0ca" stroke-width="5" stroke-linecap="round"/>
+  <text x="540" y="1165" text-anchor="middle" fill="#99eedc" font-family="DejaVu Sans, sans-serif" font-size="32" font-weight="700" letter-spacing="12">ARMORED ARENA</text>
+  <text x="540" y="1325" text-anchor="middle" fill="#f4fbfa" font-family="DejaVu Sans, sans-serif" font-size="134" font-weight="800" letter-spacing="1">TUNK</text>
+  <text x="540" y="1480" text-anchor="middle" fill="#63dfc4" font-family="DejaVu Sans, sans-serif" font-size="134" font-weight="800" letter-spacing="1">BLAZE</text>
+  <rect x="480" y="1550" width="120" height="8" rx="4" fill="#ffbf69"/>
+  <text x="540" y="1630" text-anchor="middle" fill="#a6bdc3" font-family="DejaVu Sans, sans-serif" font-size="25" font-weight="500" letter-spacing="5">A MOBILE TANK COMBAT GAME</text>
+  <g fill="#65e1c8"><circle cx="480" cy="1750" r="7"/><circle cx="510" cy="1750" r="7" opacity=".55"/><circle cx="540" cy="1750" r="7" opacity=".28"/></g>
+  <text x="540" y="1810" text-anchor="middle" fill="#a5c1c2" fill-opacity=".52" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="600" letter-spacing="6">TACTICAL BATTLES · FAST MATCHES</text>
+</svg>
