@@ -2,6 +2,12 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_public_release:
+        description: Publish the APK as a public GitHub Release asset
+        type: boolean
+        required: false
+        default: false
   push:
     branches:
       - arena/e9ba07d7-experience-1
@@ -46,9 +52,35 @@ jobs:
         run: cd android && ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: tunk-blaze-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+  publish-release:
+    name: Publish public APK download
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_public_release
+    needs: build-apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download built APK
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: tunk-blaze-debug-apk
+          path: release
+
+      - name: Publish public release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="tunk-blaze-debug-${GITHUB_RUN_ID}"
+          gh release create "$tag" release/app-debug.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Tunk Blaze Android APK (debug)" \
+            --notes "Debug-signed APK for manual installation on Android 7.0+ in landscape. Not intended for Google Play." \
+            --prerelease
