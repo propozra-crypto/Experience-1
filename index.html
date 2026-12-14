@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#101c28" />
+    <meta name="description" content="Мобильная 3D-игра про свободное исследование города." />
+    <title>Vice City — Свободный город</title>
+    <link rel="stylesheet" href="./css/main.css" />
+    <link rel="stylesheet" href="./css/controls.css" />
+    <link rel="stylesheet" href="./css/hud.css" />
+    <link rel="stylesheet" href="./css/phone.css" />
+    <link rel="stylesheet" href="./css/menus.css" />
+    <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+    <script>if (new URLSearchParams(location.search).has('debug') && window.eruda) eruda.init();</script>
+  </head>
+  <body>
+    <main id="game" aria-label="Vice City — игра">
+      <div id="scene"></div>
+      <header class="topbar interface-panel">
+        <div class="brand"><span class="brand-mark">VC</span><span>VICE CITY <small>СВОБОДНЫЙ ГОРОД</small></span></div>
+        <div class="top-actions"><div class="money">$ <span id="money">1,250</span></div><button class="icon-button" data-ui="phone" aria-label="Открыть телефон">▣</button><button class="icon-button" data-ui="pause" aria-label="Пауза">Ⅱ</button></div>
+      </header>
+      <section class="mission-card interface-panel">
+        <div class="eyebrow">СВОБОДНАЯ ИГРА <span class="live-dot"></span></div>
+        <h1 id="mission-title">Город ждёт</h1>
+        <p id="mission-copy">Прогуляйся, найди машину или просто исследуй побережье.</p>
+        <div class="mission-progress"><i id="mission-progress"></i></div>
+        <small id="mission-status">ЗАДАНИЕ · ПРОГУЛКА У МОРЯ</small>
+      </section>
+      <aside class="wanted-card interface-panel"><span>РОЗЫСК</span><strong id="wanted">☆☆☆☆☆</strong><div class="health-row"><label>ЗДОРОВЬЕ</label><div><i id="health-bar"></i></div><b id="health-value">100</b></div><div class="health-row armor-row"><label>БРОНЯ</label><div><i id="armor-bar"></i></div><b id="armor-value">25</b></div></aside>
+      <div class="map-panel interface-panel"><canvas id="minimap" width="180" height="180" aria-label="Мини-карта"></canvas><span id="map-label">OCEAN DRIVE</span></div>
+      <div class="crosshair" aria-hidden="true"><span></span><span></span></div>
+      <section class="weapon-hud interface-panel"><small>9 MM · ПИСТОЛЕТ</small><strong><span id="ammo">12</span><i>/ 12</i></strong></section>
+      <section class="vehicle-hud interface-panel" id="vehicle-hud"><small>SPORT GT</small><strong><span id="speed">0</span><i>КМ/Ч</i></strong><div class="speed-track"><i id="speed-bar"></i></div><span id="vehicle-hint">F · СЕСТЬ В МАШИНУ</span></section>
+      <div id="toast" role="status"></div>
+      <div class="controls-hint interface-panel"><span><kbd>WASD</kbd> ДВИЖЕНИЕ</span><span><kbd>F</kbd> МАШИНА</span><span><kbd>J</kbd> ОГОНЬ · <kbd>SHIFT</kbd> БЕГ</span><span><kbd>P</kbd> ТЕЛЕФОН · <kbd>ESC</kbd> ПАУЗА</span></div>
+      <div class="touch-controls" aria-label="Сенсорное управление">
+        <div class="stick" id="move-stick" aria-label="Джойстик движения"><div class="stick-knob"></div></div>
+        <div class="action-pad foot-actions"><button data-action="sprint" class="action-button sprint-button">БЕГ</button><button data-action="jump" class="action-button jump-button">ПРЫЖОК</button><button data-action="fire" class="action-button fire-button">ОГОНЬ</button><button data-action="interact" class="action-button interact-button">В МАШИНУ</button></div>
+        <div class="action-pad drive-actions"><button data-action="brake" class="action-button">ТОРМОЗ</button><button data-action="accelerate" class="action-button accelerate-button">ГАЗ</button><button data-action="interact" class="action-button interact-button">ВЫЙТИ</button></div>
+      </div>
+      <div class="bottom-bar interface-panel"><span><i class="live-dot"></i> <span id="district">VICE BEACH</span></span><span id="clock">09:41 · ЛЕТО</span><span id="fps">-- FPS</span></div>
+      <section class="phone-screen interface-panel" id="phone-screen" aria-label="Телефон игрока">
+        <header><span>VC PHONE</span><button data-ui="phone-close" aria-label="Закрыть">×</button></header>
+        <div class="phone-time" id="phone-time">09:41</div><p class="phone-subtitle">ЧЕМ ЗАЙМЁМСЯ?</p>
+        <button data-phone="car">☎ Вызвать спорткар <small>Ближайшая улица</small></button>
+        <button data-phone="mission">✦ Начать задание <small>Экскурсия по побережью</small></button>
+        <button data-phone="weather">☼ Сменить погоду <small id="weather-label">Солнечно</small></button>
+        <button data-phone="heal">＋ Аптечка <small>$250 · восстановить здоровье</small></button>
+        <button data-phone="clear">★ Снять розыск <small>Секретный код</small></button>
+      </section>
+      <section class="modal-screen" id="pause-screen" aria-label="Пауза">
+        <div class="modal-card"><div class="eyebrow">VICE CITY · ПАУЗА</div><h2>Переведи дух.</h2><p>Город никуда не денется.</p><button data-ui="resume" class="primary-button">Продолжить игру</button><label class="quality-label">КАЧЕСТВО ГРАФИКИ<select id="quality"><option value="low">Экономное</option><option value="medium" selected>Сбалансированное</option><option value="high">Высокое</option></select></label><button data-ui="restart" class="subtle-button">Начать заново</button></div>
+      </section>
+      <section class="modal-screen" id="wasted-screen"><div class="modal-card wasted-card"><div class="eyebrow">VICE CITY</div><h2>НЕ ПОВЕЗЛО.</h2><p>Полиция уже разъехалась. Попробуем ещё?</p><button data-ui="respawn" class="primary-button">Вернуться в город</button></div></section>
+      <div id="loading" class="loading"><span class="loader"></span><span>ГОРОД ПРОСЫПАЕТСЯ</span></div>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

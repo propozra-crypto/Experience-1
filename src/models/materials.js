@@ -1,0 +1,28 @@
+import * as THREE from 'three';
+
+console.info('[Materials] Shared material registry ready');
+const cache = new Map();
+const palette = {
+  asphalt: 0x343b3b, sidewalk: 0xb9b5a4, sand: 0xe5c89d, grass: 0x809578,
+  ocean: 0x478d91, line: 0xe8dfbd, palm: 0x756047, leaf: 0x476f5d,
+  concrete: 0xc2b9a5, glass: 0x5f9a9b, metal: 0x555c58, lamp: 0xe5d29e,
+  white: 0xe9e4d5, coral: 0xc87d63, mint: 0x9cb79b, seaFoam: 0xb5d0c2,
+  skin: 0xb9825f, hair: 0x292824, shirt: 0x54a89a, pants: 0x394253,
+  shoe: 0xe4d4b5, belt: 0x3c2c25, gold: 0xdab66e, carRed: 0xb84c47,
+  carBlue: 0x3d7187, police: 0xe7e5d9, window: 0x7aadb2, neon: 0xd778b5,
+  rubber: 0x242626, chrome: 0x9aa7a5, interior: 0x352e2a, tail: 0xc6453c,
+  buildingRose: 0xd2a995, buildingSand: 0xc6b994,
+  sirenRed: 0xc8323b, sirenBlue: 0x385ae2
+};
+
+export function material(name, options = {}) {
+  const color = palette[name] ?? name;
+  const key = `${name}:${JSON.stringify(options)}`;
+  if (!cache.has(key)) {
+    const defaults = { color, roughness: 0.86, metalness: 0.03 };
+    cache.set(key, new THREE.MeshStandardMaterial({ ...defaults, ...options }));
+  }
+  return cache.get(key);
+}
+
+export function getPalette() { return { ...palette }; }

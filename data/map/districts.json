@@ -1,0 +1,6 @@
+[
+  { "id": "vice-beach", "name": "Vice Beach", "center": [0, 0], "color": "#e9c89f", "kind": "coast" },
+  { "id": "ocean-drive", "name": "Ocean Drive", "center": [0, 98], "color": "#62a598", "kind": "boulevard" },
+  { "id": "downtown", "name": "Downtown", "center": [0, -105], "color": "#8a9690", "kind": "city" },
+  { "id": "palm-grove", "name": "Palm Grove", "center": [180, -70], "color": "#8ca07b", "kind": "park" }
+]

@@ -1,0 +1,13 @@
+{
+  "roads": [
+    { "axis": "x", "at": -112, "width": 20, "kind": "street" },
+    { "axis": "x", "at": 0, "width": 24, "kind": "boulevard" },
+    { "axis": "x", "at": 112, "width": 20, "kind": "street" },
+    { "axis": "z", "at": -224, "width": 20, "kind": "street" },
+    { "axis": "z", "at": -112, "width": 20, "kind": "street" },
+    { "axis": "z", "at": 0, "width": 20, "kind": "street" },
+    { "axis": "z", "at": 112, "width": 20, "kind": "street" },
+    { "axis": "z", "at": 224, "width": 20, "kind": "street" }
+  ],
+  "intersections": [[0, -224], [0, -112], [0, 0], [0, 112], [0, 224]]
+}

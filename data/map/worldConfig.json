@@ -1,0 +1,12 @@
+{
+  "worldSize": 720,
+  "chunkSize": 240,
+  "renderDistance": 1,
+  "fogColor": "#b9c7b9",
+  "fogNear": 360,
+  "fogFar": 900,
+  "seaLevel": 0,
+  "groundColor": "#d6c5a5",
+  "roadWidth": 22,
+  "roadSpacing": 112
+}

@@ -1,0 +1,4 @@
+{
+  "pistol": { "damage": 18, "magazine": 12, "fireRate": 0.32 },
+  "shotgun": { "damage": 48, "magazine": 6, "fireRate": 0.8 }
+}

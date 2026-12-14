@@ -1,0 +1,2 @@
+/* Compact health, wanted-level, speedometer and minimap HUD. */
+#fps{font-variant-numeric:tabular-nums}.bottom-bar{text-shadow:0 1px 8px #10202c80}.bottom-bar .live-dot{margin-right:0}.wanted-card strong{font-variant-numeric:tabular-nums}.map-panel{border-radius:3px;overflow:hidden}.vehicle-hud{border-radius:4px}.health-row>div{overflow:hidden}.health-row>div i{box-shadow:0 0 8px currentColor}

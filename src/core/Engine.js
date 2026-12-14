@@ -1,0 +1,69 @@
+import * as THREE from 'three';
+
+export class Engine {
+  constructor(container) {
+    console.info('[Engine] Initializing Three.js renderer');
+    this.container = container;
+    this.scene = new THREE.Scene();
+    this.scene.background = null;
+    this.scene.fog = new THREE.Fog('#b9c7b9', 360, 900);
+    this.camera = new THREE.PerspectiveCamera(49, 1, 0.1, 1300);
+    this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
+    this.renderer.setSize(container.clientWidth, container.clientHeight);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.1;
+    container.appendChild(this.renderer.domElement);
+    this.addLighting();
+    this.clock = new THREE.Clock();
+    this.frameCount = 0; this.fpsTimer = 0; this.lastFps = 0;
+    window.addEventListener('resize', () => this.resize());
+  }
+  addLighting() {
+    this.scene.add(new THREE.HemisphereLight(0xd4e6e2, 0x726854, 2.05));
+    const sun = new THREE.DirectionalLight(0xffdfae, 3.2);
+    this.sun = sun;
+    sun.position.set(-120, 190, -75); sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -250; sun.shadow.camera.right = 250;
+    sun.shadow.camera.top = 250; sun.shadow.camera.bottom = -250;
+    this.scene.add(sun);
+  }
+  resize() {
+    const width = this.container.clientWidth, height = this.container.clientHeight;
+    this.camera.aspect = width / height; this.camera.updateProjectionMatrix();
+    this.renderer.setSize(width, height);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
+  }
+  setQuality(level) {
+    const settings = { low: [0.85, false], medium: [1.3, true], high: [1.7, true] }[level] ?? [1.3, true];
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, settings[0]));
+    this.renderer.shadowMap.enabled = settings[1];
+    this.sun.castShadow = settings[1]; this.renderer.shadowMap.needsUpdate = true;
+    console.info(`[Engine] Graphics quality: ${level}`);
+  }
+  setWeather(index) {
+    const presets = [
+      { fog: '#d8a995', sky: 'linear-gradient(165deg,#bd9d9d 0%,#e6a27f 52%,#e7bd91 100%)', light: 2.5 },
+      { fog: '#929fa1', sky: 'linear-gradient(165deg,#82939c 0%,#a9b1a9 55%,#b9b5a6 100%)', light: 1.4 },
+      { fog: '#b9c7b9', sky: 'linear-gradient(165deg,#9bbfca 0%,#d8bca0 52%,#dfb49d 100%)', light: 3.2 }
+    ];
+    const preset = presets[index % presets.length];
+    this.scene.fog.color.set(preset.fog); this.sun.intensity = preset.light;
+    this.container.parentElement.style.background = preset.sky;
+  }
+  render() { this.renderer.render(this.scene, this.camera); }
+  delta() { return Math.min(this.clock.getDelta(), 0.05); }
+  updateFps(dt) {
+    this.frameCount++; this.fpsTimer += dt;
+    if (this.fpsTimer >= 0.5) {
+      this.lastFps = Math.round(this.frameCount / this.fpsTimer);
+      const target = document.querySelector('#fps'); if (target) target.textContent = `${this.lastFps} FPS`;
+      this.frameCount = 0; this.fpsTimer = 0;
+    }
+    return this.lastFps;
+  }
+}
