@@ -22,6 +22,10 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 
+dependencies {
+    implementation("androidx.webkit:webkit:1.12.1")
+}
+
 val copyGameAssets by tasks.registering(Copy::class) {
     from(rootProject.projectDir.parentFile.resolve("dist"))
     into(layout.projectDirectory.dir("src/main/assets/www"))

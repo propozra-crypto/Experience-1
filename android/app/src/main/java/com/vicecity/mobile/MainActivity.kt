@@ -4,12 +4,16 @@ import android.app.Activity
 import android.os.Bundle
 import android.view.View
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : Activity() {
     private lateinit var game: WebView
+    private lateinit var assetLoader: WebViewAssetLoader
 
     @Suppress("DEPRECATION")
     private fun enterImmersiveMode() {
@@ -26,16 +30,27 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enterImmersiveMode()
+        assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
         game = WebView(this).apply {
             setBackgroundColor(android.graphics.Color.rgb(16, 28, 40))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            settings.allowFileAccess = true
-            settings.allowContentAccess = true
+            settings.allowFileAccess = false
+            settings.allowContentAccess = false
             settings.mediaPlaybackRequiresUserGesture = false
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(
+                    view: WebView,
+                    request: WebResourceRequest
+                ): WebResourceResponse? {
+                    return assetLoader.shouldInterceptRequest(request.url)
+                        ?: super.shouldInterceptRequest(view, request)
+                }
+            }
             webChromeClient = WebChromeClient()
-            loadUrl("file:///android_asset/www/index.html")
+            loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
         }
         setContentView(FrameLayout(this).apply {
             addView(game, FrameLayout.LayoutParams(-1, -1))
