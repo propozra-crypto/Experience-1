@@ -8,10 +8,12 @@ export class Engine {
     this.scene.background = null;
     this.scene.fog = new THREE.Fog('#b9c7b9', 360, 900);
     this.camera = new THREE.PerspectiveCamera(49, 1, 0.1, 1300);
-    this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
+    this.isMobile = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+    this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !this.isMobile, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.2 : 1.5));
     this.renderer.setSize(container.clientWidth, container.clientHeight);
-    this.renderer.shadowMap.enabled = true;
+    this.pixelCap = this.isMobile ? 1.2 : 1.5;
+    this.renderer.shadowMap.enabled = false;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -36,11 +38,12 @@ export class Engine {
     const width = this.container.clientWidth, height = this.container.clientHeight;
     this.camera.aspect = width / height; this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.pixelCap));
   }
   setQuality(level) {
-    const settings = { low: [0.85, false], medium: [1.3, true], high: [1.7, true] }[level] ?? [1.3, true];
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, settings[0]));
+    const settings = { low: [0.8, false], medium: [1.1, false], high: [1.45, true] }[level] ?? [1.1, false];
+    this.pixelCap = settings[0];
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.pixelCap));
     this.renderer.shadowMap.enabled = settings[1];
     this.sun.castShadow = settings[1]; this.renderer.shadowMap.needsUpdate = true;
     console.info(`[Engine] Graphics quality: ${level}`);

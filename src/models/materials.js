@@ -12,7 +12,11 @@ const palette = {
   carBlue: 0x3d7187, police: 0xe7e5d9, window: 0x7aadb2, neon: 0xd778b5,
   rubber: 0x242626, chrome: 0x9aa7a5, interior: 0x352e2a, tail: 0xc6453c,
   buildingRose: 0xd2a995, buildingSand: 0xc6b994,
-  sirenRed: 0xc8323b, sirenBlue: 0x385ae2
+  sirenRed: 0xc8323b, sirenBlue: 0x385ae2,
+  skinLight: 0xd3a17c, skinDark: 0x80563f, hairBrown: 0x493226, hairBlonde: 0xc9a86b,
+  shirtCream: 0xd6ccab, shirtCoral: 0xc67059, shirtBlue: 0x47768c, shirtPurple: 0x76546d,
+  pantsNavy: 0x303d4a, pantsOlive: 0x62664d, shoeWhite: 0xe6dfce, policeNavy: 0x293b4d,
+  eyeWhite: 0xf2eadc, eyeBrown: 0x38271f, lip: 0x754e42, terrain: 0xffffff
 };
 
 export function material(name, options = {}) {

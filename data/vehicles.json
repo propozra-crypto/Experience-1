@@ -1,4 +1,0 @@
-{
-  "sportcar": { "maxSpeed": 46, "mass": 1280, "acceleration": 13, "handling": 0.82, "physics": "arcade" },
-  "police": { "maxSpeed": 42, "mass": 1540, "acceleration": 11, "handling": 0.76, "physics": "arcade" }
-}

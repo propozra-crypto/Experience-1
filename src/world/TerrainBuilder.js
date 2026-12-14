@@ -1,11 +1,12 @@
 import { makePlane, makeWaterRipple, environmentMaterials } from '../models/world/EnvironmentParts.js';
+import { createTerrainSurface } from '../models/world/TerrainSurface.js';
 
 export function buildTerrain(scene, config) {
   console.info('[TerrainBuilder] Creating beach, shoreline, and ocean');
   const mats = environmentMaterials();
   const size = config.worldSize;
-  scene.add(makePlane(size, size, mats.sand, -0.08));
-  const ocean = makePlane(size * 1.5, size * 0.34, mats.ocean, -0.02);
+  scene.add(createTerrainSurface(size));
+  const ocean = makePlane(size * 1.5, size * 0.34, mats.ocean, 0.015);
   ocean.position.z = size * 0.56;
   scene.add(ocean);
   const beach = makePlane(size, size * 0.12, mats.sand, -0.04);
@@ -17,7 +18,7 @@ export function buildTerrain(scene, config) {
   path.position.set(168, -0.025, -56); scene.add(path);
   for (let i = 0; i < 22; i++) {
     const wave = makeWaterRipple(size * 1.2, mats.foam);
-    wave.position.set(0, -0.005 + (i % 3) * 0.012, size * 0.45 + i * 3.2);
+    wave.position.set(0, 0.035 + (i % 3) * 0.012, size * 0.45 + i * 3.2);
     scene.add(wave);
   }
   return { ground: size, oceanZ: size * 0.56 };

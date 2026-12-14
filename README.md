@@ -1,23 +1,21 @@
-# Vice City — Mobile Open-World Prototype
+# Vice City — мобильный прототип свободного города
 
-A playable Three.js city prototype designed for desktop and mobile browsers. It includes a coastal district, roads, modular buildings and vehicles, a walkable character, traffic, a wanted-level police chase, a pistol, a minimap, an in-game phone, and pause/quality settings.
+Игра для телефона на Three.js/WebGL: исследуй прибрежный город пешком, знакомься с жителями, выполняй маршрут и избегай полиции. Машин в этой версии намеренно нет — транспорт добавим отдельным этапом с детализированными моделями.
 
-## Play on your phone
+## Скачать Android APK
 
-Open the live preview shown in this Arena conversation in your phone browser. No app install or Supabase setup is needed. Keep the page open in portrait or landscape orientation.
+[Скачать последнюю тестовую сборку APK](https://github.com/propozra-crypto/Experience-1/releases)
 
-## Run locally
+## Управление
+
+- **Телефон:** левый экранный джойстик — ходьба/бег; правый — обзор камеры; кнопки справа — прыжок, действие и огонь.
+- **Клавиатура:** WASD / стрелки — движение; Shift — бег; Space — прыжок; F/E — действие; J — огонь; P — телефон; Escape — пауза.
+
+## Запуск в браузере
 
 ```sh
 npm install
 npm run dev
 ```
 
-Open the Vite URL printed by the command. Add `?debug` to enable the Eruda mobile console.
-
-## Controls
-
-- **Desktop:** WASD / arrows move; hold Shift to run; Space jumps; drag to look; F or E enters/exits the nearby car; hold J to fire; P opens the phone; Escape pauses.
-- **Touch:** left joystick moves and steers; use the right-side buttons to run, jump, fire, get in/out, accelerate, and brake; drag the scene to look.
-
-The phone offers a car delivery, a 350 m exploration mission, weather presets, and a paid health refill. Shooting or causing collisions attracts police; wanted level cools down over time.
+Добавь `?debug` в адрес для Eruda. Для Android WebView используется `WebViewAssetLoader`, чтобы локальные CSS, JS и ресурсы загружались из безопасного HTTPS-origin. Трёхмерная сцена рендерится WebGL на видеоядре устройства; режим графики можно изменить в паузе.

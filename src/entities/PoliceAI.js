@@ -1,66 +1,60 @@
-import * as THREE from 'three';
-import { CarEntity } from './vehicles/CarEntity.js';
-import { createPoliceCar } from '../models/vehicles/police/index.js';
+import { createCitizenModel } from '../models/characters/CitizenModel.js';
 import { resolveWorldPosition } from '../core/Physics.js';
 
 export class PoliceAI {
   constructor(scene, onAttack = () => {}) {
     this.scene = scene; this.onAttack = onAttack; this.level = 0;
-    this.timer = 0; this.attackTimer = 0; this.sirenClock = 0; this.units = [];
+    this.timer = 0; this.attackTimer = 0; this.units = []; this.runClock = 0;
   }
   raise(amount = 1) {
-    this.level = Math.min(5, this.level + amount); this.timer = 28;
+    this.level = Math.min(5, this.level + amount); this.timer = 30;
     this.ensureUnits(); return this.level;
   }
   ensureUnits() {
-    const desired = this.level >= 3 ? 2 : this.level > 0 ? 1 : 0;
+    const desired = this.level >= 4 ? 3 : this.level >= 2 ? 2 : this.level ? 1 : 0;
     while (this.units.length < desired) {
-      const patrol = new CarEntity(this.scene, [0, 0, -220], { model: createPoliceCar(), kind: 'police' });
-      patrol.maxSpeed = 32; this.units.push(patrol);
+      const model = createCitizenModel({ skin: 'skinDark', shirt: 'policeNavy', pants: 'pantsNavy', hair: 'hair' });
+      const officer = { model, position: model.position, health: 100, phase: this.units.length * 2 };
+      model.scale.setScalar(1.04); this.scene.add(model); this.units.push(officer);
     }
-    this.units.forEach((unit, index) => { unit.model.visible = index < desired; });
+    this.units.forEach((officer, index) => { officer.model.visible = index < desired && officer.health > 0; });
   }
   update(dt, target, obstacles) {
-    if (this.level > 0) {
-      this.timer -= dt;
-      if (this.timer <= 0) { this.level--; this.timer = this.level ? 16 : 0; this.ensureUnits(); }
+    if (this.level > 0 && (this.timer -= dt) <= 0) {
+      this.level--; this.timer = this.level ? 18 : 0; this.ensureUnits();
     }
-    if (this.level === 0) return;
-    this.sirenClock += dt;
-    const targetPosition = target.position;
-    this.units.forEach((unit, index) => {
-      const bulbs = unit.model.userData.siren?.userData.bulbs ?? [];
-      bulbs.forEach((bulb, bulbIndex) => { bulb.visible = Math.floor(this.sirenClock / 0.22) % 2 === bulbIndex; });
-      if (!unit.alive) return;
-      const offset = index ? 14 : -12;
-      const goal = targetPosition.clone().add(new THREE.Vector3(offset, 0, 16 + index * 5));
-      const delta = goal.sub(unit.position); delta.y = 0;
-      const distance = delta.length();
-      if (distance > 4) {
-        delta.normalize(); unit.model.rotation.y = Math.atan2(-delta.x, -delta.z);
-        unit.position.addScaledVector(delta, Math.min(distance, 19 + this.level * 2) * dt);
-        resolveWorldPosition(unit.position, 1.4, obstacles);
+    if (!this.level) return;
+    this.runClock += dt;
+    for (const [index, officer] of this.units.entries()) {
+      if (!officer.model.visible) continue;
+      const goal = target.position.clone();
+      goal.x += (index - 0.5) * 4; goal.z += 4 + index * 2;
+      const direction = goal.sub(officer.position); direction.y = 0;
+      const distance = direction.length();
+      if (distance > 1.8) {
+        direction.normalize(); officer.model.rotation.y = Math.atan2(direction.x, direction.z);
+        officer.position.addScaledVector(direction, Math.min(distance, 3.1 + this.level * 0.32) * dt);
+        resolveWorldPosition(officer.position, 0.55, obstacles);
       }
+      officer.phase += dt * 9;
+      const animation = officer.model.userData.animation;
+      animation.legs.forEach((leg, limb) => { leg.rotation.x = distance > 2 ? Math.sin(officer.phase + limb * Math.PI) * 0.45 : 0; });
+      animation.arms.forEach((arm, limb) => { arm.rotation.x = distance > 2 ? -Math.sin(officer.phase + limb * Math.PI) * 0.3 : 0; });
       this.attackTimer -= dt;
-      if (distance < 5 && this.attackTimer <= 0) {
-        this.onAttack(8 + this.level * 2); this.attackTimer = 1.4;
-      }
-    });
-  }
-  damageNearest(position, amount) {
-    const police = this.units.filter(unit => unit.alive && unit.model.visible).sort((a, b) => a.position.distanceTo(position) - b.position.distanceTo(position))[0];
-    if (!police || police.position.distanceTo(position) > 80) return false;
-    police.damage(amount); this.raise(1); return true;
+      if (distance < 2 && this.attackTimer <= 0) { this.onAttack(8 + this.level * 2); this.attackTimer = 1.15; }
+    }
   }
   shoot(origin, direction, damage = 18) {
-    const candidates = this.units.filter(unit => unit.alive && unit.model.visible).map(unit => {
-      const point = unit.position.clone(); point.y += 0.8;
-      const distance = point.clone().sub(origin).dot(direction);
-      const closest = origin.clone().addScaledVector(direction, distance);
-      return { unit, distance, miss: closest.distanceTo(point) };
-    }).filter(hit => hit.distance > 0 && hit.distance < 75 && hit.miss < 2.4).sort((a, b) => a.distance - b.distance);
-    if (!candidates.length) return false;
-    candidates[0].unit.damage(damage * 2.2); return true;
+    const hits = this.units.filter(unit => unit.model.visible && unit.health > 0).map(unit => {
+      const center = unit.position.clone(); center.y += 1.05;
+      const distance = center.sub(origin).dot(direction);
+      const nearest = origin.clone().addScaledVector(direction, distance);
+      return { unit, distance, miss: nearest.distanceTo(unit.position) };
+    }).filter(hit => hit.distance > 0 && hit.distance < 70 && hit.miss < 1.4).sort((a, b) => a.distance - b.distance);
+    if (!hits.length) return false;
+    hits[0].unit.health -= damage * 2.2;
+    if (hits[0].unit.health <= 0) hits[0].unit.model.visible = false;
+    return true;
   }
   clear() { this.level = 0; this.timer = 0; this.ensureUnits(); }
   getStars() { return '★'.repeat(this.level) + '☆'.repeat(5 - this.level); }
