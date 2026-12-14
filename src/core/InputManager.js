@@ -39,10 +39,23 @@ export class InputManager {
     stick.addEventListener('pointermove', event => {
       if (stick.hasPointerCapture(event.pointerId)) this.updateStick(event, stick, knob, axis);
     });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => stick.addEventListener(type, () => {
-      axis.x = axis.y = 0; knob.style.transform = 'translate(0,0)';
-    }));
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => stick.addEventListener(type, () => this.releaseStick(axis, knob)));
+    let touchId = null;
+    stick.addEventListener('touchstart', event => {
+      event.preventDefault(); const touch = event.changedTouches[0]; touchId = touch.identifier;
+      this.updateStick(touch, stick, knob, axis);
+    }, { passive: false });
+    stick.addEventListener('touchmove', event => {
+      event.preventDefault(); const touch = [...event.touches].find(item => item.identifier === touchId);
+      if (touch) this.updateStick(touch, stick, knob, axis);
+    }, { passive: false });
+    ['touchend', 'touchcancel'].forEach(type => stick.addEventListener(type, event => {
+      if ([...event.changedTouches].some(item => item.identifier === touchId)) {
+        touchId = null; this.releaseStick(axis, knob);
+      }
+    }, { passive: false }));
   }
+  releaseStick(axis, knob) { axis.x = axis.y = 0; knob.style.transform = 'translate(0,0)'; }
   updateStick(event, stick, knob, axis) {
     const rect = stick.getBoundingClientRect();
     const x = event.clientX - rect.left - rect.width / 2, y = event.clientY - rect.top - rect.height / 2;
@@ -58,6 +71,8 @@ export class InputManager {
         this.actions.add(action); this.pressed.add(action);
       });
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => button.addEventListener(type, () => this.actions.delete(action)));
+      button.addEventListener('touchstart', event => { event.preventDefault(); this.actions.add(action); this.pressed.add(action); }, { passive: false });
+      ['touchend', 'touchcancel'].forEach(type => button.addEventListener(type, () => this.actions.delete(action)));
     });
   }
   axis() {
