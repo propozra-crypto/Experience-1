@@ -1,25 +1,43 @@
-import { makePlane, makeWaterRipple, environmentMaterials } from '../models/world/EnvironmentParts.js';
+import * as THREE from 'three';
+import { makePlane, environmentMaterials } from '../models/world/EnvironmentParts.js';
 import { createTerrainSurface } from '../models/world/TerrainSurface.js';
 
-export function buildTerrain(scene, config) {
-  console.info('[TerrainBuilder] Creating beach, shoreline, and ocean');
-  const mats = environmentMaterials();
-  const size = config.worldSize;
+function parkMesh(parks, material, shape, y) {
+  const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), material, parks.length);
+  const pose = new THREE.Object3D();
+  parks.forEach((park, index) => {
+    const [width, depth] = shape(park); pose.position.set(park.x, y, park.z);
+    pose.rotation.set(-Math.PI / 2, 0, 0); pose.scale.set(width, depth, 1);
+    pose.updateMatrix(); mesh.setMatrixAt(index, pose.matrix);
+  });
+  mesh.instanceMatrix.needsUpdate = true; mesh.receiveShadow = true; return mesh;
+}
+
+function addParks(scene, parks, grass, paths) {
+  if (!parks.length) return;
+  scene.add(parkMesh(parks, grass, park => [park.size, park.size], -0.025));
+  scene.add(parkMesh(parks, paths, park => [park.size * 0.84, 2.4], -0.005));
+  const cross = parkMesh(parks, paths, park => [2.4, park.size * 0.84], -0.004);
+  cross.instanceMatrix.needsUpdate = true; scene.add(cross);
+}
+
+export function buildTerrain(scene, config, plan = { parks: [] }) {
+  console.info('[TerrainBuilder] Shaping flat urban blocks, parks, beach and ocean');
+  const mats = environmentMaterials(); const size = config.worldSize;
   scene.add(createTerrainSurface(size));
-  const ocean = makePlane(size * 1.5, size * 0.34, mats.ocean, 0.015);
-  ocean.position.z = size * 0.56;
-  scene.add(ocean);
-  const beach = makePlane(size, size * 0.12, mats.sand, -0.04);
-  beach.position.z = size * 0.36;
-  scene.add(beach);
-  const park = makePlane(88, 82, mats.grass, -0.035);
-  park.position.set(168, -0.035, -56); scene.add(park);
-  const path = makePlane(5, 82, mats.sidewalk, -0.025);
-  path.position.set(168, -0.025, -56); scene.add(path);
-  for (let i = 0; i < 22; i++) {
-    const wave = makeWaterRipple(size * 1.2, mats.foam);
-    wave.position.set(0, 0.035 + (i % 3) * 0.012, size * 0.45 + i * 3.2);
-    scene.add(wave);
+  const ocean = makePlane(size * 1.55, size * 0.36, mats.ocean, 0.012);
+  ocean.position.z = size * 0.67; scene.add(ocean);
+  const beach = makePlane(size * 1.45, size * 0.15, mats.sand, -0.035);
+  beach.position.z = size * 0.405; scene.add(beach);
+  const promenade = makePlane(size * 1.3, 7, mats.sidewalk, 0.018);
+  promenade.position.set(0, 0.018, size * 0.42); scene.add(promenade);
+  const grass = mats.grass; addParks(scene, plan.parks, grass, mats.sidewalk);
+  const waves = new THREE.InstancedMesh(new THREE.BoxGeometry(size * 1.24, 0.025, 0.42), mats.foam, 18);
+  const wavePose = new THREE.Object3D();
+  for (let i = 0; i < 18; i++) {
+    wavePose.position.set(0, 0.035 + (i % 3) * 0.012, size * 0.5 + i * 4.1);
+    wavePose.updateMatrix(); waves.setMatrixAt(i, wavePose.matrix);
   }
-  return { ground: size, oceanZ: size * 0.56 };
+  waves.instanceMatrix.needsUpdate = true; scene.add(waves);
+  return { ground: size, oceanZ: size * 0.67 };
 }

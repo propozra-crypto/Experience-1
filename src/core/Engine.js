@@ -23,15 +23,19 @@ export class Engine {
     this.clock = new THREE.Clock();
     this.frameCount = 0; this.fpsTimer = 0; this.lastFps = 0;
     window.addEventListener('resize', () => this.resize());
+    window.visualViewport?.addEventListener('resize', () => this.resize());
+    window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 120));
   }
   addLighting() {
     this.scene.add(new THREE.HemisphereLight(0xd4e6e2, 0x726854, 2.05));
     const sun = new THREE.DirectionalLight(0xffdfae, 3.2);
     this.sun = sun;
     sun.position.set(-120, 190, -75); sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.camera.left = -250; sun.shadow.camera.right = 250;
-    sun.shadow.camera.top = 250; sun.shadow.camera.bottom = -250;
+    sun.shadow.mapSize.set(768, 768);
+    sun.shadow.camera.left = -240; sun.shadow.camera.right = 240;
+    sun.shadow.camera.top = 240; sun.shadow.camera.bottom = -240;
+    sun.shadow.camera.near = 1; sun.shadow.camera.far = 520;
+    sun.shadow.bias = -0.00025; sun.shadow.normalBias = 0.035;
     this.scene.add(sun);
   }
   resize() {
@@ -41,12 +45,13 @@ export class Engine {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.pixelCap));
   }
   setQuality(level) {
-    const settings = { low: [0.8, false], medium: [1.1, false], high: [1.45, true] }[level] ?? [1.1, false];
+    const settings = { low: [0.82, false, 512], medium: [1.05, true, 768], high: [1.35, true, 1280] }[level] ?? [1.05, true, 768];
     this.pixelCap = settings[0];
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.pixelCap));
-    this.renderer.shadowMap.enabled = settings[1];
-    this.sun.castShadow = settings[1]; this.renderer.shadowMap.needsUpdate = true;
-    console.info(`[Engine] Graphics quality: ${level}`);
+    this.renderer.shadowMap.enabled = settings[1]; this.sun.castShadow = settings[1];
+    this.sun.shadow.mapSize.set(settings[2], settings[2]); this.sun.shadow.map?.dispose();
+    this.sun.shadow.map = null; this.renderer.shadowMap.needsUpdate = true;
+    console.info(`[Engine] Graphics quality: ${level}, shadows ${settings[1] ? 'on' : 'off'}`);
   }
   setWeather(index) {
     const presets = [

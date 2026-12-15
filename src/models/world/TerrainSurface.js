@@ -20,7 +20,8 @@ export function createTerrainSurface(size = 720, segments = 112) {
     const ridges = 2.2 * Math.sin(x * 0.018 + z * 0.009) + 1.7 * Math.cos(z * 0.023 - x * 0.013);
     const hillA = 13 * Math.exp(-((x - 246) ** 2 + (z + 190) ** 2) / 11500);
     const hillB = 11 * Math.exp(-((x + 278) ** 2 + (z - 160) ** 2) / 9300);
-    const height = edge * (5.5 + ridges + hillA + hillB);
+    const coastFade = smooth(220, 330, z);
+    const height = edge * (5.5 + ridges + hillA + hillB) * (1 - coastFade * 0.96);
     positions.push(x, height - 0.09, z);
     const color = lowland.clone().lerp(highland, THREE.MathUtils.clamp((height - 5) / 18, 0, 0.7));
     const patch = (Math.sin(x * 0.11) * Math.cos(z * 0.09) + 1) * 0.045;

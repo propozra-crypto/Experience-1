@@ -2,34 +2,37 @@ import * as THREE from 'three';
 import { material } from '../../materials.js';
 
 function oval(width, height, depth, color, position) {
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), material(color));
-  mesh.scale.set(width, height, depth); mesh.position.set(...position); mesh.castShadow = true;
-  return mesh;
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), material(color));
+  mesh.scale.set(width, height, depth); mesh.position.set(...position);
+  mesh.castShadow = true; mesh.receiveShadow = true; return mesh;
 }
 
-export function createTorso(shirtName = 'shirt') {
+export function createTorso(options = {}) {
   const group = new THREE.Group();
-  const shirt = material(shirtName);
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.31, 0.45, 4, 10), shirt);
-  body.scale.set(1.12, 1, 0.68); body.position.y = 1.05; body.castShadow = true; group.add(body);
-  group.add(oval(0.41, 0.18, 0.29, shirtName, [0, 1.37, 0]));
-  group.add(oval(0.29, 0.12, 0.2, 'shirtCream', [0, 1.39, 0.12]));
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.19, 10), material('skin'));
-  neck.position.y = 1.53; group.add(neck);
-  const lapel = material('shirtCream');
+  const jacketName = options.shirt ?? 'shirtCoral';
+  const jacket = material(jacketName, { roughness: 0.76 });
+  const chest = new THREE.Mesh(new THREE.CapsuleGeometry(0.205, 0.34, 5, 12), jacket);
+  chest.scale.set(1.12, 1, 0.78); chest.position.y = 1.09; chest.castShadow = true; chest.receiveShadow = true;
+  group.add(chest);
+  group.add(oval(0.27, 0.13, 0.18, 'pantsNavy', [0, 0.76, 0]));
+  group.add(oval(0.3, 0.15, 0.22, jacketName, [0, 1.38, 0]));
+  group.add(oval(0.14, 0.11, 0.035, 'shirtCream', [0, 1.39, 0.184]));
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.08, 0.13, 12), material(options.skin ?? 'skin'));
+  neck.position.y = 1.48; group.add(neck);
   for (const side of [-1, 1]) {
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.48, 0.035), lapel);
-    panel.position.set(side * 0.105, 1.17, 0.205); panel.rotation.z = side * -0.12; group.add(panel);
-    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.42, 0.012), material('gold'));
-    seam.position.set(side * 0.22, 1.05, 0.204); group.add(seam);
+    const lapel = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.3, 0.028), material('shirtCream'));
+    lapel.position.set(side * 0.064, 1.22, 0.171); lapel.rotation.z = side * -0.16; group.add(lapel);
+    const stitch = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.28, 0.01), material('gold'));
+    stitch.position.set(side * 0.19, 1.11, 0.158); group.add(stitch);
   }
-  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 0.12, 12), material('belt'));
-  belt.position.y = 0.57; group.add(belt);
-  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.075, 0.035), material('gold'));
-  buckle.position.set(0, 0.57, 0.2); group.add(buckle);
-  for (const y of [0.91, 1.13]) {
-    const button = new THREE.Mesh(new THREE.SphereGeometry(0.025, 7, 6), material('gold'));
-    button.position.set(0, y, 0.219); group.add(button);
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.25, 0.07, 14), material('belt'));
+  belt.position.y = 0.79; group.add(belt);
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.055, 0.026), material('gold'));
+  buckle.position.set(0, 0.79, 0.223); group.add(buckle);
+  for (const y of [1.12, 1.26]) {
+    const button = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), material('gold'));
+    button.position.set(0, y, 0.185); group.add(button);
   }
   return group;
 }

@@ -1,12 +1,22 @@
 import * as THREE from 'three';
+import { PLAYER_HEIGHT_METERS } from '../../../world/WorldScale.js';
 import { createHead } from './head.js';
 import { createTorso } from './torso.js';
 import { createLimbs } from './limbs.js';
 
 export function createPlayerModel(options = {}) {
-  const group = new THREE.Group();
+  const group = new THREE.Group(); const body = new THREE.Group();
   const parts = createLimbs(options);
-  group.add(parts.group, createTorso(options.shirt ?? 'shirt'), createHead(options.skin ?? 'skin', options.hair ?? 'hair', options.hairStyle ?? 'short'));
+  body.add(parts.group, createTorso(options), createHead(
+    options.skin ?? 'skin', options.hair ?? 'hairBrown', options.hairStyle ?? 'short'));
+  body.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(body);
+  const visualHeight = bounds.max.y - bounds.min.y;
+  body.scale.y = PLAYER_HEIGHT_METERS / visualHeight;
+  body.position.y = -bounds.min.y * body.scale.y;
+  group.add(body);
   group.userData.animation = parts; group.userData.kind = 'character';
+  group.userData.heightMeters = PLAYER_HEIGHT_METERS;
+  group.userData.scaleReference = '1 world unit = 1 meter';
   return group;
 }

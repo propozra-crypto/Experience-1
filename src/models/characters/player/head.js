@@ -1,41 +1,40 @@
 import * as THREE from 'three';
 import { material } from '../../materials.js';
 
-export function createHead(skinName = 'skin', hairName = 'hair', hairStyle = 'short') {
+function addSphere(group, radius, color, position, scale = [1, 1, 1]) {
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 16, 12), material(color));
+  mesh.position.set(...position); mesh.scale.set(...scale); mesh.castShadow = true;
+  group.add(mesh); return mesh;
+}
+
+export function createHead(skinName = 'skin', hairName = 'hairBrown', hairStyle = 'short') {
   const group = new THREE.Group(); const skin = material(skinName); const hair = material(hairName);
-  const face = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 12), skin);
-  face.position.y = 1.56; face.castShadow = true; group.add(face);
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.37, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.52), hair);
-  cap.position.set(0, 1.68, -0.01); cap.castShadow = true; group.add(cap);
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 14), skin);
+  face.position.y = 1.565; face.scale.set(0.9, 1.08, 0.91); face.castShadow = true; group.add(face);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.121, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), hair);
+  cap.position.set(0, 1.595, -0.006); cap.castShadow = true; group.add(cap);
   for (const side of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 7), skin);
-    ear.scale.set(0.65, 1, 0.72); ear.position.set(side * 0.34, 1.55, 0); group.add(ear);
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.058, 8, 6), material('eyeWhite'));
-    eye.position.set(side * 0.125, 1.61, 0.302); group.add(eye);
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.027, 7, 6), material('eyeBrown'));
-    pupil.position.set(side * 0.125, 1.607, 0.35); group.add(pupil);
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.035, 0.035), hair);
-    brow.position.set(side * 0.13, 1.71, 0.292); group.add(brow);
+    addSphere(group, 0.024, skinName, [side * 0.107, 1.56, 0]);
+    addSphere(group, 0.015, 'eyeWhite', [side * 0.043, 1.577, 0.098], [1, 0.83, 0.58]);
+    addSphere(group, 0.008, 'eyeBrown', [side * 0.043, 1.576, 0.107], [1, 1, 0.6]);
+    const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.006, 0.038, 2, 6), hair);
+    brow.position.set(side * 0.043, 1.606, 0.099); brow.rotation.z = Math.PI / 2 + side * -0.08; group.add(brow);
   }
+  addSphere(group, 0.018, skinName, [0, 1.548, 0.106], [0.72, 0.8, 0.75]);
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.008, 0.009), material('lip'));
+  mouth.position.set(0, 1.515, 0.101); group.add(mouth);
   if (hairStyle === 'long') {
-    const back = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), hair);
-    back.scale.set(1, 1.15, 0.68); back.position.set(0, 1.43, -0.16); group.add(back);
+    addSphere(group, 0.104, hairName, [0, 1.52, -0.062], [1, 1.2, 0.72]);
     for (const side of [-1, 1]) {
-      const lock = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.32, 2, 6), hair);
-      lock.position.set(side * 0.29, 1.39, -0.03); group.add(lock);
+      const lock = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, 0.13, 3, 7), hair);
+      lock.position.set(side * 0.083, 1.49, -0.01); group.add(lock);
     }
   } else if (hairStyle === 'curly') {
-    for (let index = 0; index < 5; index++) {
-      const curl = new THREE.Mesh(new THREE.SphereGeometry(0.13, 7, 6), hair);
-      curl.position.set((index - 2) * 0.13, 1.82 + (index % 2) * 0.03, 0.02); group.add(curl);
-    }
+    for (let index = 0; index < 5; index++) addSphere(group, 0.04, hairName,
+      [(index - 2) * 0.043, 1.67 + (index % 2) * 0.008, 0.005], [1, 0.95, 0.92]);
   } else if (hairStyle === 'cap') {
-    const brim = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.045, 0.28), material('shirtCream'));
-    brim.position.set(0, 1.68, 0.27); group.add(brim);
+    const brim = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), material('shirtCream'));
+    brim.scale.set(0.135, 0.012, 0.09); brim.position.set(0, 1.6, 0.05); group.add(brim);
   }
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 7), skin);
-  nose.scale.set(0.68, 0.8, 0.75); nose.position.set(0, 1.52, 0.34); group.add(nose);
-  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.025, 0.025), material('lip'));
-  mouth.position.set(0, 1.42, 0.32); group.add(mouth);
   return group;
 }

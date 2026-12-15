@@ -11,12 +11,19 @@
     <link rel="stylesheet" href="./css/hud.css" />
     <link rel="stylesheet" href="./css/phone.css" />
     <link rel="stylesheet" href="./css/menus.css" />
-    <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
-    <script>if (new URLSearchParams(location.search).has('debug') && window.eruda) eruda.init();</script>
+    <script>
+      if (new URLSearchParams(location.search).has('debug')) {
+        const debugScript = document.createElement('script');
+        debugScript.src = 'https://cdn.jsdelivr.net/npm/eruda';
+        debugScript.onload = () => window.eruda?.init();
+        document.head.appendChild(debugScript);
+      }
+    </script>
   </head>
   <body>
     <main id="game" aria-label="Vice City — мобильная игра">
       <div id="scene"></div>
+      <section id="rotate-hint" aria-label="Поверните устройство горизонтально"><div><span>↻</span><strong>Поверните телефон</strong><small>Город лучше виден в горизонтальном режиме</small></div></section>
       <header class="topbar interface-panel">
         <div class="brand"><span class="brand-mark">VC</span><span>VICE CITY <small>СВОБОДНЫЙ ГОРОД</small></span></div>
         <div class="top-actions"><div class="money">$ <span id="money">1,250</span></div><button class="icon-button" data-ui="phone" aria-label="Открыть телефон">▣</button><button class="icon-button" data-ui="pause" aria-label="Пауза">Ⅱ</button></div>

@@ -21,7 +21,7 @@ function boot() {
     const camera = new CameraController(engine.camera, input); camera.follow(player.model);
     const police = new PoliceAI(engine.scene, amount => player.damage(amount));
     const population = new TrafficAI(engine.scene);
-    const hud = new HUD(); const minimap = new Minimap(document.querySelector('#minimap'));
+    const hud = new HUD(); const minimap = new Minimap(document.querySelector('#minimap'), world.cityPlan);
     const controls = new MobileControls();
     let playing = false, paused = true, fireCooldown = 0, reloadTimer = 0, ammo = weaponConfig.pistol.magazine;
     let toastTimer = 0, mapTimer = 0, elapsed = 0, fps = 0, district = 'OCEAN DRIVE';

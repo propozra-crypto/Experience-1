@@ -1,5 +1,6 @@
 import roads from '../../data/map/roads.json';
 import { createCitizenModel } from '../models/characters/CitizenModel.js';
+import { CITIZEN_HEIGHTS_METERS } from '../world/WorldScale.js';
 
 const outfits = [
   { skin: 'skin', shirt: 'shirt', pants: 'pants', hair: 'hair', hairStyle: 'short' },
@@ -15,7 +16,9 @@ export class TrafficAI {
     this.scene = scene; this.people = [];
     const paths = this.makeWalkways();
     for (let index = 0; index < 8; index++) {
-      const path = paths[index % paths.length]; const model = createCitizenModel(outfits[index % outfits.length]);
+      const path = paths[index % paths.length];
+      const height = CITIZEN_HEIGHTS_METERS[index % CITIZEN_HEIGHTS_METERS.length];
+      const model = createCitizenModel({ ...outfits[index % outfits.length], height });
       const along = -155 + index * 39;
       model.position.set(path.axis === 'z' ? path.fixed : along, 0, path.axis === 'z' ? along : path.fixed);
       scene.add(model);

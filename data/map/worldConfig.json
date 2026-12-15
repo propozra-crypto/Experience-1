@@ -1,12 +1,14 @@
 {
   "worldSize": 720,
-  "chunkSize": 240,
-  "renderDistance": 1,
-  "fogColor": "#b9c7b9",
-  "fogNear": 360,
-  "fogFar": 900,
+  "chunkSize": 180,
+  "renderDistance": 2,
+  "fogColor": "#a9bec0",
+  "fogNear": 310,
+  "fogFar": 780,
   "seaLevel": 0,
-  "groundColor": "#d6c5a5",
-  "roadWidth": 22,
-  "roadSpacing": 112
+  "groundColor": "#829174",
+  "roadWidth": 12,
+  "roadSpacing": 70,
+  "metersPerWorldUnit": 1,
+  "cityLimit": 350
 }

@@ -1,13 +1,22 @@
 {
   "roads": [
-    { "axis": "x", "at": -112, "width": 20, "kind": "street" },
+    { "axis": "x", "at": -280, "width": 12, "kind": "street" },
+    { "axis": "x", "at": -210, "width": 12, "kind": "street" },
+    { "axis": "x", "at": -140, "width": 16, "kind": "avenue" },
+    { "axis": "x", "at": -70, "width": 12, "kind": "street" },
     { "axis": "x", "at": 0, "width": 24, "kind": "boulevard" },
-    { "axis": "x", "at": 112, "width": 20, "kind": "street" },
-    { "axis": "z", "at": -224, "width": 20, "kind": "street" },
-    { "axis": "z", "at": -112, "width": 20, "kind": "street" },
-    { "axis": "z", "at": 0, "width": 20, "kind": "street" },
-    { "axis": "z", "at": 112, "width": 20, "kind": "street" },
-    { "axis": "z", "at": 224, "width": 20, "kind": "street" }
-  ],
-  "intersections": [[0, -224], [0, -112], [0, 0], [0, 112], [0, 224]]
+    { "axis": "x", "at": 70, "width": 12, "kind": "street" },
+    { "axis": "x", "at": 140, "width": 16, "kind": "avenue" },
+    { "axis": "x", "at": 210, "width": 12, "kind": "street" },
+    { "axis": "x", "at": 280, "width": 12, "kind": "street" },
+    { "axis": "z", "at": -280, "width": 12, "kind": "street" },
+    { "axis": "z", "at": -210, "width": 12, "kind": "street" },
+    { "axis": "z", "at": -140, "width": 16, "kind": "avenue" },
+    { "axis": "z", "at": -70, "width": 12, "kind": "street" },
+    { "axis": "z", "at": 0, "width": 24, "kind": "boulevard" },
+    { "axis": "z", "at": 70, "width": 12, "kind": "street" },
+    { "axis": "z", "at": 140, "width": 16, "kind": "avenue" },
+    { "axis": "z", "at": 210, "width": 12, "kind": "street" },
+    { "axis": "z", "at": 280, "width": 12, "kind": "street" }
+  ]
 }

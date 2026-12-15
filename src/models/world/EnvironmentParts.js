@@ -27,9 +27,10 @@ export function makeBlock(width, height, depth, mat, x, z, y = height / 2) {
 }
 
 export function environmentMaterials() {
-  return { sand: material('sand'), grass: material('grass'), ocean: material('ocean'),
-    asphalt: material('asphalt'), sidewalk: material('sidewalk'), line: material('line'),
-    foam: material('seaFoam', { transparent: true, opacity: 0.28 }) };
+  return { sand: material('sand', { roughness: 0.94 }), grass: material('grass', { roughness: 0.96 }),
+    ocean: material('ocean', { roughness: 0.28, metalness: 0.06 }),
+    asphalt: material('asphalt', { roughness: 0.92 }), sidewalk: material('sidewalk', { roughness: 0.86 }),
+    line: material('line'), foam: material('seaFoam', { transparent: true, opacity: 0.32 }) };
 }
 
 export function makeWaterRipple(length, material) {
@@ -38,16 +39,15 @@ export function makeWaterRipple(length, material) {
   return mesh;
 }
 
-export function makeRoadMarkings(span, axis, at, material) {
-  const count = Math.ceil(span / 16);
-  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.45, 0.025, 6), material, count);
-  const transform = new THREE.Object3D();
-  for (let index = 0; index < count; index++) {
-    const along = -span / 2 + index * 16;
-    transform.position.set(axis === 'x' ? along : at, 0.06, axis === 'x' ? at : along);
+export function makeRoadMarkings(span, axis, at, material, roadWidth = 12) {
+  const count = Math.ceil(span / 14); const offsets = [-roadWidth / 4, 0, roadWidth / 4];
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.025, 4.2), material, count * offsets.length);
+  const transform = new THREE.Object3D(); let instance = 0;
+  for (const offset of offsets) for (let index = 0; index < count; index++) {
+    const along = -span / 2 + index * 14;
+    transform.position.set(axis === 'x' ? along : at + offset, 0.055, axis === 'x' ? at + offset : along);
     transform.rotation.set(0, axis === 'x' ? Math.PI / 2 : 0, 0);
-    transform.updateMatrix();
-    mesh.setMatrixAt(index, transform.matrix);
+    transform.updateMatrix(); mesh.setMatrixAt(instance++, transform.matrix);
   }
   mesh.instanceMatrix.needsUpdate = true;
   return mesh;
