@@ -9,10 +9,12 @@ function addSphere(group, radius, color, position, scale = [1, 1, 1]) {
 
 export function createHead(skinName = 'skin', hairName = 'hairBrown', hairStyle = 'short') {
   const group = new THREE.Group(); const skin = material(skinName); const hair = material(hairName);
-  const face = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 14), skin);
-  face.position.y = 1.565; face.scale.set(0.9, 1.08, 0.91); face.castShadow = true; group.add(face);
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 16), skin);
+  face.position.y = 1.565; face.scale.set(0.88, 1.04, 0.9); face.castShadow = true; group.add(face);
   const cap = new THREE.Mesh(new THREE.SphereGeometry(0.121, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), hair);
   cap.position.set(0, 1.595, -0.006); cap.castShadow = true; group.add(cap);
+  const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.105, 16, 12), hair);
+  backHair.position.set(0, 1.545, -0.045); backHair.scale.set(1, 0.86, 0.67); backHair.castShadow = true; group.add(backHair);
   for (const side of [-1, 1]) {
     addSphere(group, 0.024, skinName, [side * 0.107, 1.56, 0]);
     addSphere(group, 0.015, 'eyeWhite', [side * 0.043, 1.577, 0.098], [1, 0.83, 0.58]);

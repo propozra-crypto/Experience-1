@@ -6,3 +6,5 @@
 @media (pointer:coarse),(max-width:850px){.mission-card{left:clamp(150px,18vw,250px);width:min(330px,calc(100vw - 300px))}}
 @media (pointer:coarse) and (max-height:500px){.mission-card{left:clamp(150px,18vw,230px);width:min(270px,38vw)}}
 @supports(height:100dvh){html,body,#game{height:100dvh}}
+.speed-hud{display:none;left:50%;bottom:22px;transform:translateX(-50%);min-width:116px;padding:9px 16px;border:1px solid #ffffff55;border-radius:10px;background:#211a2ac9;text-align:center;backdrop-filter:blur(10px)}.speed-hud small{display:block;font:7px var(--mono);letter-spacing:.16em;color:#ffffffa8}.speed-hud strong{display:block;margin-top:3px;font:700 24px var(--mono);color:#74f1c6}.speed-hud strong i{margin-left:7px;font:8px var(--mono);font-style:normal;color:#ffffffbd}#game.driving .speed-hud{display:block}
+@media (pointer:coarse) and (max-height:500px){.speed-hud{bottom:12px;padding:6px 11px}.speed-hud strong{font-size:19px}}

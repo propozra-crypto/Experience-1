@@ -4,8 +4,8 @@ import { resolveWorldPosition } from '../core/Physics.js';
 import { CITY_LIMIT_METERS, PLAYER_HEIGHT_METERS } from '../world/WorldScale.js';
 
 export class Player {
-  constructor(scene, position = [0, 0, 30]) {
-    this.model = createPlayerModel(); this.model.position.set(...position); scene.add(this.model);
+  constructor(scene, position = [0, 0, 30], appearance = {}) {
+    this.model = createPlayerModel(appearance); this.model.position.set(...position); scene.add(this.model);
     this.position = this.model.position; this.heightMeters = PLAYER_HEIGHT_METERS;
     this.velocityY = 0; this.health = 100;
     this.armour = 25; this.money = 1250; this.walkCycle = 0; this.alive = true;

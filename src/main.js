@@ -5,6 +5,7 @@ import { WorldManager } from './world/WorldManager.js';
 import { Player } from './entities/Player.js';
 import { TrafficAI } from './entities/TrafficAI.js';
 import { PoliceAI } from './entities/PoliceAI.js';
+import { Vehicle } from './entities/Vehicle.js';
 import { HUD } from './ui/HUD.js';
 import { Minimap } from './world/Minimap.js';
 import { MobileControls } from './ui/MobileControls.js';
@@ -19,8 +20,12 @@ function boot() {
     engine.setQuality('medium');
     const input = new InputManager(engine.renderer.domElement);
     const world = new WorldManager(engine.scene); world.build();
-    const player = new Player(engine.scene, SPAWN_POSITION);
+    const player = new Player(engine.scene, SPAWN_POSITION, {
+      skin: 'skinLight', hair: 'hairBrown', shirt: 'shirt', pants: 'pantsNavy', shoe: 'shoeWhite',
+      hairStyle: 'short', hawaiian: true
+    });
     player.model.rotation.y = Math.PI;
+    const vehicle = new Vehicle(engine.scene, [18, 0, 270]); world.obstacles.push(vehicle.collider);
     const camera = new CameraController(engine.camera, input); camera.follow(player.model);
     const police = new PoliceAI(engine.scene, amount => player.damage(amount));
     const population = new TrafficAI(engine.scene);
@@ -77,6 +82,8 @@ function boot() {
     }
     function returnToMenu() {
       phone.close(); pauseScreen.classList.remove('open'); helpScreen.classList.remove('open');
+      vehicle.reset(player, world.obstacles); player.respawn(SPAWN_POSITION);
+      document.querySelector('#game').classList.remove('driving');
       controls.stop(); startScreen.classList.remove('hidden'); playing = false; paused = true;
     }
     function startMission() {
@@ -87,7 +94,9 @@ function boot() {
       toast('ЗАДАНИЕ НАЧАТО · 500 МЕТРОВ ДО ФИНИША');
     }
     function reset() {
-      player.respawn(SPAWN_POSITION); police.clear(); mission.active = false;
+      vehicle.reset(player, world.obstacles); document.querySelector('#game').classList.remove('driving');
+      document.querySelector('#vehicle-action-label').textContent = 'АВТО';
+      camera.follow(player.model); player.respawn(SPAWN_POSITION); police.clear(); mission.active = false;
       mission.distance = 0; mission.progress = 0; lastPosition.copy(player.position);
       ammo = weaponConfig.pistol.magazine; reloadTimer = 0;
       paused = false; playing = true; pauseScreen.classList.remove('open'); wastedScreen.classList.remove('open');
@@ -97,9 +106,19 @@ function boot() {
       document.querySelector('#mission-status').textContent = 'ЗАДАНИЕ · ПРОГУЛКА У МОРЯ'; toast('СНОВА В ГОРОДЕ · УДАЧИ!');
     }
     function interact() {
+      const game = document.querySelector('#game');
+      const actionLabel = document.querySelector('#vehicle-action-label');
+      if (vehicle.occupied) {
+        vehicle.exit(player, world.obstacles); game.classList.remove('driving');
+        actionLabel.textContent = 'АВТО'; camera.follow(player.model); toast('ТЫ ВЫШЕЛ ИЗ МАШИНЫ'); return;
+      }
+      if (vehicle.near(player.position)) {
+        vehicle.enter(player, world.obstacles); game.classList.add('driving');
+        actionLabel.textContent = 'ВЫЙТИ'; camera.follow(vehicle.mesh, true); toast('ЗА РУЛЁМ · СТИК — ПОВОРОТ И ГАЗ'); return;
+      }
       const person = population.nearest(player.position, 4);
       if (person) return toast(`${person.name.toUpperCase()}: «ХОРОШЕГО ДНЯ!»`);
-      toast('ПОБРОДИ ПОБЕРЕЖЬЮ · ЗДЕСЬ ЕСТЬ ЧТО ОТКРЫТЬ');
+      toast('ПОДОЙДИ К МАШИНЕ ИЛИ ЖИТЕЛЮ, ЧТОБЫ ВЗАИМОДЕЙСТВОВАТЬ');
     }
     function fire() {
       if (fireCooldown > 0 || reloadTimer > 0) return;
@@ -121,7 +140,11 @@ function boot() {
       const dt = engine.delta(); elapsed += dt; fireCooldown = Math.max(0, fireCooldown - dt);
       if (reloadTimer > 0 && (reloadTimer -= dt) <= 0) { ammo = weaponConfig.pistol.magazine; toast('ПЕРЕЗАРЯДКА ЗАВЕРШЕНА'); }
       if (playing && !paused && player.alive) {
-        handleActions(); player.update(dt, input.axis(), camera.movementYaw(), input, world.obstacles);
+        handleActions();
+        if (vehicle.occupied) {
+          vehicle.update(dt, input.axis(), world.obstacles);
+          player.position.copy(vehicle.mesh.position); player.model.position.copy(player.position);
+        } else player.update(dt, input.axis(), camera.movementYaw(), input, world.obstacles);
         population.update(dt, player, world.obstacles); police.update(dt, player, world.obstacles);
         updateMission(); district = getDistrict(player.position); world.update(player.position);
       }
@@ -129,7 +152,9 @@ function boot() {
       if (!player.alive && playing) { paused = true; wastedScreen.classList.add('open'); }
       fps = engine.updateFps(dt);
       if (playing) {
-        hud.update(player, police, mission, district, fps, ammo); mapTimer += dt;
+        hud.update(player, police, mission, district, fps, ammo);
+        document.querySelector('#speed-value').textContent = vehicle.occupied ? vehicle.speedKmh() : '0';
+        mapTimer += dt;
         if (mapTimer > 0.16) { minimap.draw(player, police, population); mapTimer = 0; }
         document.querySelector('#clock').textContent = `${String(9 + Math.floor(elapsed / 60) % 12).padStart(2, '0')}:${String(Math.floor(elapsed) % 60).padStart(2, '0')} · ЛЕТО`;
       }

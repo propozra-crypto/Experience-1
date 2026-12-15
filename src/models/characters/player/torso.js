@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { material } from '../../materials.js';
+import { hawaiianShirtMaterial } from './HawaiianShirt.js';
 
 function oval(width, height, depth, color, position) {
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), material(color));
@@ -10,9 +11,9 @@ function oval(width, height, depth, color, position) {
 export function createTorso(options = {}) {
   const group = new THREE.Group();
   const jacketName = options.shirt ?? 'shirtCoral';
-  const jacket = material(jacketName, { roughness: 0.76 });
-  const chest = new THREE.Mesh(new THREE.CapsuleGeometry(0.205, 0.34, 5, 12), jacket);
-  chest.scale.set(1.12, 1, 0.78); chest.position.y = 1.09; chest.castShadow = true; chest.receiveShadow = true;
+  const jacket = options.hawaiian ? hawaiianShirtMaterial() : material(jacketName, { roughness: 0.76 });
+  const chest = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.39, 6, 16), jacket);
+  chest.scale.set(1.02, 1, 0.72); chest.position.y = 1.1; chest.castShadow = true; chest.receiveShadow = true;
   group.add(chest);
   group.add(oval(0.27, 0.13, 0.18, 'pantsNavy', [0, 0.76, 0]));
   group.add(oval(0.3, 0.15, 0.22, jacketName, [0, 1.38, 0]));
