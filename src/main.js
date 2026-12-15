@@ -27,6 +27,13 @@ function boot() {
     let playing = false, paused = true, fireCooldown = 0, reloadTimer = 0, ammo = weaponConfig.pistol.magazine;
     let toastTimer = 0, mapTimer = 0, elapsed = 0, fps = 0, district = 'OCEAN DRIVE';
     const mission = { active: false, distance: 0, progress: 0 };
+    ['first', 'route', 'police'].forEach(id => {
+      try { if (localStorage.getItem(`viceCityAchievement-${id}`)) document.querySelector(`#achievement-${id}`).textContent = '✓'; } catch {}
+    });
+    function unlockAchievement(id) {
+      try { localStorage.setItem(`viceCityAchievement-${id}`, 'yes'); } catch {}
+      const badge = document.querySelector(`#achievement-${id}`); if (badge) badge.textContent = '✓';
+    }
     let lastPosition = player.position.clone();
     const startScreen = document.querySelector('#start-screen');
     const pauseScreen = document.querySelector('#pause-screen');
@@ -45,14 +52,24 @@ function boot() {
       resume: () => { paused = false; pauseScreen.classList.remove('open'); },
       closePause: () => pauseScreen.classList.remove('open'), restart: reset,
       respawn: () => { wastedScreen.classList.remove('open'); reset(); },
-      quality: level => engine.setQuality(level)
+      quality: level => engine.setQuality(level),
+      exit: () => {
+        if (history.length > 1) history.back();
+        else toast('СЕССИЯ СОХРАНЕНА · МОЖНО ЗАКРЫТЬ ВКЛАДКУ');
+      }
     });
+    const menuQuality = document.querySelector('#menu-quality');
+    menuQuality.addEventListener('change', event => {
+      engine.setQuality(event.target.value);
+      document.querySelector('#quality').value = event.target.value;
+    });
+    document.querySelector('#quality').addEventListener('change', event => { menuQuality.value = event.target.value; });
     function toast(message) {
       const box = document.querySelector('#toast'); box.textContent = message; box.classList.add('show');
       clearTimeout(toastTimer); toastTimer = setTimeout(() => box.classList.remove('show'), 2200);
     }
     function startGame() {
-      playing = true; paused = false; startScreen.classList.add('hidden');
+      unlockAchievement('first'); playing = true; paused = false; startScreen.classList.add('hidden');
       controls.start(); camera.follow(player.model);
       toast('ЛЕВЫЙ СТИК — ДВИЖЕНИЕ · СВАЙП ПО ЭКРАНУ — ОБЗОР');
     }
@@ -89,7 +106,7 @@ function boot() {
       const direction = camera.aimDirection();
       const hit = population.shoot(camera.position, direction, weaponConfig.pistol.damage) ||
         police.shoot(camera.position, direction, weaponConfig.pistol.damage);
-      police.raise(1); toast(hit ? 'ЦЕЛЬ ПОРАЖЕНА · РОЗЫСК ПОВЫШЕН' : 'ВЫСТРЕЛ · РОЗЫСК ПОВЫШЕН');
+      police.raise(1); unlockAchievement('police'); toast(hit ? 'ЦЕЛЬ ПОРАЖЕНА · РОЗЫСК ПОВЫШЕН' : 'ВЫСТРЕЛ · РОЗЫСК ПОВЫШЕН');
       if (!ammo) reloadTimer = 1.1;
     }
     function handleActions() {
@@ -123,7 +140,7 @@ function boot() {
       mission.progress = Math.min(100, mission.distance / 500 * 100);
       document.querySelector('#mission-status').textContent = `ЗАДАНИЕ · ПРОЙДЕНО ${Math.floor(mission.distance)} / 500 М`;
       if (mission.progress >= 100) {
-        mission.active = false; player.money += 500;
+        unlockAchievement('route'); mission.active = false; player.money += 500;
         document.querySelector('#mission-title').textContent = 'Молодец!';
         document.querySelector('#mission-copy').textContent = 'Прогулка завершена. Награда уже у тебя.';
         document.querySelector('#mission-status').textContent = 'ЗАДАНИЕ ВЫПОЛНЕНО · +$500'; toast('ЗАДАНИЕ ВЫПОЛНЕНО · +$500');

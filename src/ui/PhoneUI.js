@@ -16,6 +16,10 @@ export class PhoneUI {
     if (action === 'restart') { this.actions.closePause(); this.actions.restart(); }
     if (action === 'main-menu') this.actions.mainMenu();
     if (action === 'respawn') this.actions.respawn();
+    if (action === 'menu-settings') document.querySelector('#menu-settings-screen').classList.add('open');
+    if (action === 'menu-achievements') document.querySelector('#menu-achievements-screen').classList.add('open');
+    if (action === 'menu-close') document.querySelectorAll('.menu-modal').forEach(panel => panel.classList.remove('open'));
+    if (action === 'menu-exit') this.actions.exit?.();
   }
   command(action) {
     if (action === 'mission') this.actions.startMission();

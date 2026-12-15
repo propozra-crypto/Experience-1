@@ -7,7 +7,7 @@ export class Engine {
     this.container = container;
     this.scene = new THREE.Scene();
     this.scene.background = null;
-    this.scene.fog = new THREE.Fog('#b9c7b9', 360, 900);
+    this.scene.fog = new THREE.Fog('#c98e9b', 360, 900);
     this.camera = new THREE.PerspectiveCamera(49, 1, 0.1, 1300);
     this.isMobile = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
     this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !this.isMobile, powerPreference: 'high-performance' });
@@ -29,8 +29,19 @@ export class Engine {
     window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 120));
   }
   addLighting() {
-    this.scene.add(new THREE.HemisphereLight(0xd4e6e2, 0x726854, 2.05));
-    const sun = new THREE.DirectionalLight(0xffdfae, 3.2);
+    this.scene.add(new THREE.HemisphereLight(0xf3c3d5, 0x493742, 2.05));
+    const sunDisc = new THREE.Mesh(new THREE.SphereGeometry(24, 32, 24),
+      new THREE.MeshBasicMaterial({ color: '#ffe09a', fog: false }));
+    sunDisc.position.set(0, 54, -350); this.scene.add(sunDisc);
+    const glowCanvas = document.createElement('canvas'); glowCanvas.width = glowCanvas.height = 128;
+    const context = glowCanvas.getContext('2d');
+    const glow = context.createRadialGradient(64, 64, 6, 64, 64, 64);
+    glow.addColorStop(0, 'rgba(255,217,160,.8)'); glow.addColorStop(.32, 'rgba(255,136,173,.28)');
+    glow.addColorStop(1, 'rgba(255,103,174,0)'); context.fillStyle = glow; context.fillRect(0, 0, 128, 128);
+    const glowSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(glowCanvas),
+      transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    glowSprite.position.copy(sunDisc.position); glowSprite.scale.set(150, 150, 1); this.scene.add(glowSprite);
+    const sun = new THREE.DirectionalLight(0xffc3a1, 3.2);
     this.sun = sun;
     sun.position.set(-120, 190, -75); sun.castShadow = true;
     sun.shadow.mapSize.set(768, 768);

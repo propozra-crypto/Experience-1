@@ -2,7 +2,7 @@
   "worldSize": 720,
   "chunkSize": 180,
   "renderDistance": 2,
-  "fogColor": "#a9bec0",
+  "fogColor": "#c98e9b",
   "fogNear": 310,
   "fogFar": 780,
   "seaLevel": 0,
