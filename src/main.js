@@ -11,13 +11,15 @@ import { MobileControls } from './ui/MobileControls.js';
 import { PhoneUI } from './ui/PhoneUI.js';
 import weaponConfig from '../data/weapons.json';
 
+const SPAWN_POSITION = [14, 0, 270];
+
 function boot() {
   try {
     const engine = new Engine(document.querySelector('#scene'));
     engine.setQuality('medium');
     const input = new InputManager(engine.renderer.domElement);
     const world = new WorldManager(engine.scene); world.build();
-    const player = new Player(engine.scene, [0, 0, 10]);
+    const player = new Player(engine.scene, SPAWN_POSITION);
     player.model.rotation.y = Math.PI;
     const camera = new CameraController(engine.camera, input); camera.follow(player.model);
     const police = new PoliceAI(engine.scene, amount => player.damage(amount));
@@ -85,7 +87,7 @@ function boot() {
       toast('ЗАДАНИЕ НАЧАТО · 500 МЕТРОВ ДО ФИНИША');
     }
     function reset() {
-      player.respawn([0, 0, 10]); police.clear(); mission.active = false;
+      player.respawn(SPAWN_POSITION); police.clear(); mission.active = false;
       mission.distance = 0; mission.progress = 0; lastPosition.copy(player.position);
       ammo = weaponConfig.pistol.magazine; reloadTimer = 0;
       paused = false; playing = true; pauseScreen.classList.remove('open'); wastedScreen.classList.remove('open');

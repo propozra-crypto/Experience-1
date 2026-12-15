@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export class CameraController {
   constructor(camera, input) {
     console.info('[CameraController] Third-person follow camera ready');
-    this.camera = camera; this.input = input; this.yaw = 0; this.pitch = 0.29;
+    this.camera = camera; this.input = input; this.yaw = 0; this.pitch = 0.17;
     this.target = null; this.driving = false; this.position = new THREE.Vector3(0, 5, 9);
     camera.position.copy(this.position);
   }
@@ -12,7 +12,7 @@ export class CameraController {
   update(dt) {
     const look = this.input.consumeLook();
     this.yaw -= look.x * 0.004;
-    this.pitch = THREE.MathUtils.clamp(this.pitch + look.y * 0.0025, 0.16, 0.95);
+    this.pitch = THREE.MathUtils.clamp(this.pitch + look.y * 0.0025, 0.10, 0.90);
     if (!this.target) return;
     const focus = this.target.position.clone(); focus.y += this.driving ? 1.05 : 1.15;
     const distance = this.driving ? 11.5 : 7.2;

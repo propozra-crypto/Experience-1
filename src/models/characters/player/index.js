@@ -12,7 +12,7 @@ export function createPlayerModel(options = {}) {
   body.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(body);
   const visualHeight = bounds.max.y - bounds.min.y;
-  body.scale.y = PLAYER_HEIGHT_METERS / visualHeight;
+  body.scale.set(0.86, PLAYER_HEIGHT_METERS / visualHeight, 0.86);
   body.position.y = -bounds.min.y * body.scale.y;
   group.add(body);
   group.userData.animation = parts; group.userData.kind = 'character';
