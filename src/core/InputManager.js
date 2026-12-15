@@ -2,8 +2,8 @@ export class InputManager {
   constructor(element) {
     console.info('[InputManager] Mobile-first input ready');
     this.element = element; this.keys = new Set(); this.actions = new Set(); this.pressed = new Set();
-    this.stick = { x: 0, y: 0 }; this.lookStick = { x: 0, y: 0 };
-    this.pointer = { x: 0, y: 0, down: false }; this.bind();
+    this.stick = { x: 0, y: 0 };
+    this.pointer = { x: 0, y: 0, dx: 0, dy: 0, down: false, pointerId: null }; this.bind();
   }
   bind() {
     window.addEventListener('keydown', event => {
@@ -13,17 +13,19 @@ export class InputManager {
     window.addEventListener('keyup', event => this.keys.delete(event.code));
     this.element.addEventListener('pointerdown', event => {
       if (event.target.closest('button,.stick,.interface-panel')) return;
-      this.pointer.down = true; this.pointer.x = event.clientX; this.pointer.y = event.clientY;
+      event.preventDefault(); this.pointer.down = true; this.pointer.pointerId = event.pointerId;
+      this.pointer.x = event.clientX; this.pointer.y = event.clientY;
       this.element.setPointerCapture?.(event.pointerId);
     });
     this.element.addEventListener('pointermove', event => {
-      if (!this.pointer.down) return;
-      this.pointer.dx = event.clientX - this.pointer.x; this.pointer.dy = event.clientY - this.pointer.y;
+      if (!this.pointer.down || event.pointerId !== this.pointer.pointerId) return;
+      this.pointer.dx += event.clientX - this.pointer.x; this.pointer.dy += event.clientY - this.pointer.y;
       this.pointer.x = event.clientX; this.pointer.y = event.clientY;
     });
-    window.addEventListener('pointerup', () => { this.pointer.down = false; });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => window.addEventListener(type, event => {
+      if (event.pointerId === this.pointer.pointerId) { this.pointer.down = false; this.pointer.pointerId = null; }
+    }));
     this.bindStick('#move-stick', this.stick);
-    this.bindStick('#look-stick', this.lookStick);
     this.bindButtons();
   }
   keyAction(code) {
@@ -88,7 +90,7 @@ export class InputManager {
   }
   takeAction(name) { const active = this.pressed.has(name); this.pressed.delete(name); return active; }
   consumeLook() {
-    const value = { x: (this.pointer.dx || 0) + this.lookStick.x * 2.5, y: (this.pointer.dy || 0) + this.lookStick.y * 2.5 };
+    const value = { x: this.pointer.dx || 0, y: this.pointer.dy || 0 };
     this.pointer.dx = this.pointer.dy = 0; return value;
   }
 }

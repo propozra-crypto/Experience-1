@@ -4,7 +4,11 @@ import { material } from '../materials.js';
 console.info('[EnvironmentParts] Shared world geometry helpers ready');
 
 export function makePlane(width, depth, mat, y = 0) {
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), mat);
+  const geometry = new THREE.PlaneGeometry(width, depth);
+  const uv = geometry.getAttribute('uv');
+  for (let index = 0; index < uv.count; index++) uv.setXY(index, uv.getX(index) * width / 4, uv.getY(index) * depth / 4);
+  uv.needsUpdate = true;
+  const mesh = new THREE.Mesh(geometry, mat);
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.y = y;
   mesh.receiveShadow = true;
@@ -29,7 +33,7 @@ export function makeBlock(width, height, depth, mat, x, z, y = height / 2) {
 export function environmentMaterials() {
   return { sand: material('sand', { roughness: 0.94 }), grass: material('grass', { roughness: 0.96 }),
     ocean: material('ocean', { roughness: 0.28, metalness: 0.06 }),
-    asphalt: material('asphalt', { roughness: 0.92 }), sidewalk: material('sidewalk', { roughness: 0.86 }),
+    asphalt: material('asphalt', { color: 0xffffff, roughness: 0.92 }), sidewalk: material('sidewalk', { color: 0xffffff, roughness: 0.86 }),
     line: material('line'), foam: material('seaFoam', { transparent: true, opacity: 0.32 }) };
 }
 

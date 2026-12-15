@@ -5,15 +5,17 @@ import { ELEVATED_ROUTE } from './HighwayPath.js';
 const route = ELEVATED_ROUTE.map(point => new THREE.Vector3(...point));
 
 function ribbon(curve, width, count) {
-  const positions = []; const indices = [];
+  const positions = []; const uvs = []; const indices = [];
   for (let i = 0; i <= count; i++) {
     const t = i / count; const point = curve.getPointAt(t); const tangent = curve.getTangentAt(t);
     const side = new THREE.Vector3(tangent.z, 0, -tangent.x).normalize().multiplyScalar(width / 2);
     positions.push(point.x + side.x, point.y, point.z + side.z, point.x - side.x, point.y, point.z - side.z);
+    uvs.push(curve.getLength() * t / 4, 0, curve.getLength() * t / 4, width / 4);
     if (i < count) { const a = i * 2; indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices); geometry.computeVertexNormals(); return geometry;
 }
 

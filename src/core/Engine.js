@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadWorldTextures } from '../models/world/TextureRegistry.js';
 
 export class Engine {
   constructor(container) {
@@ -19,6 +20,7 @@ export class Engine {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.1;
     container.appendChild(this.renderer.domElement);
+    loadWorldTextures(this.renderer);
     this.addLighting();
     this.clock = new THREE.Clock();
     this.frameCount = 0; this.fpsTimer = 0; this.lastFps = 0;

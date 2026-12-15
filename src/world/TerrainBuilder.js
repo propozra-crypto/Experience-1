@@ -3,7 +3,11 @@ import { makePlane, environmentMaterials } from '../models/world/EnvironmentPart
 import { createTerrainSurface } from '../models/world/TerrainSurface.js';
 
 function parkMesh(parks, material, shape, y) {
-  const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), material, parks.length);
+  const geometry = new THREE.PlaneGeometry(1, 1); const uv = geometry.getAttribute('uv');
+  const [tileU, tileV] = shape(parks[0]);
+  for (let index = 0; index < uv.count; index++) uv.setXY(index, uv.getX(index) * tileU / 4, uv.getY(index) * tileV / 4);
+  uv.needsUpdate = true;
+  const mesh = new THREE.InstancedMesh(geometry, material, parks.length);
   const pose = new THREE.Object3D();
   parks.forEach((park, index) => {
     const [width, depth] = shape(park); pose.position.set(park.x, y, park.z);

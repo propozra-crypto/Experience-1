@@ -2,24 +2,37 @@ import * as THREE from 'three';
 import { environmentMaterials } from '../models/world/EnvironmentParts.js';
 import { buildElevatedRoad } from './ElevatedRoad.js';
 
-function roadSurfaceBatch(roads, span, material, sidewalks = false) {
-  const count = roads.length * (sidewalks ? 2 : 1);
-  const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), material, count);
-  const pose = new THREE.Object3D(); let index = 0;
+function addRoadSurfaceBatches(scene, roads, span, material, sidewalks = false) {
+  const batches = new Map();
   for (const road of roads) {
     const horizontal = road.axis === 'x';
-    const sides = sidewalks ? [-1, 1] : [0];
-    for (const side of sides) {
+    for (const side of sidewalks ? [-1, 1] : [0]) {
       const width = sidewalks ? 4.3 : road.width;
+      const key = `${horizontal ? 'h' : 'v'}:${sidewalks ? 'sidewalk' : road.width}`;
+      if (!batches.has(key)) batches.set(key, { horizontal, width, placements: [] });
       const offset = sidewalks ? side * (road.width / 2 + 2.15) : 0;
-      pose.position.set(horizontal ? 0 : road.at + offset, sidewalks ? 0.045 : 0.025,
-        horizontal ? road.at + offset : 0);
-      pose.rotation.set(-Math.PI / 2, 0, 0);
-      pose.scale.set(horizontal ? span : width, horizontal ? width : span, 1);
-      pose.updateMatrix(); mesh.setMatrixAt(index++, pose.matrix);
+      batches.get(key).placements.push({
+        x: horizontal ? 0 : road.at + offset,
+        z: horizontal ? road.at + offset : 0
+      });
     }
   }
-  mesh.instanceMatrix.needsUpdate = true; mesh.receiveShadow = true; return mesh;
+  for (const { horizontal, width, placements } of batches.values()) {
+    const geometry = new THREE.PlaneGeometry(1, 1); const uv = geometry.getAttribute('uv');
+    const along = span / 4; const across = width / 4;
+    for (let index = 0; index < uv.count; index++) {
+      uv.setXY(index, uv.getX(index) * (horizontal ? along : across), uv.getY(index) * (horizontal ? across : along));
+    }
+    uv.needsUpdate = true;
+    const mesh = new THREE.InstancedMesh(geometry, material, placements.length); const pose = new THREE.Object3D();
+    placements.forEach((point, index) => {
+      pose.position.set(point.x, sidewalks ? 0.045 : 0.025, point.z);
+      pose.rotation.set(-Math.PI / 2, 0, 0);
+      pose.scale.set(horizontal ? span : width, horizontal ? width : span, 1);
+      pose.updateMatrix(); mesh.setMatrixAt(index, pose.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true; mesh.receiveShadow = true; scene.add(mesh);
+  }
 }
 
 function roadMarkings(roads, span, material) {
@@ -62,8 +75,8 @@ export function buildRoads(scene, roadConfig, worldConfig) {
     roadConfig.roads.filter(road => road.axis === 'z').length;
   console.info(`[RoadBuilder] Laying ${roadConfig.roads.length} streets and ${crossings} crossings`);
   const mats = environmentMaterials(); const span = worldConfig.worldSize * 0.92;
-  scene.add(roadSurfaceBatch(roadConfig.roads, span, mats.asphalt));
-  scene.add(roadSurfaceBatch(roadConfig.roads, span, mats.sidewalk, true));
+  addRoadSurfaceBatches(scene, roadConfig.roads, span, mats.asphalt);
+  addRoadSurfaceBatches(scene, roadConfig.roads, span, mats.sidewalk, true);
   scene.add(roadMarkings(roadConfig.roads, span, mats.line));
   crosswalks(scene, roadConfig.roads, mats.line);
   return buildElevatedRoad(scene);

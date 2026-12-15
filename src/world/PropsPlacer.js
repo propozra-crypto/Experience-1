@@ -2,6 +2,7 @@ import { createPalmTree } from '../models/props/PalmTree.js';
 import { createStreetLight } from '../models/props/StreetLight.js';
 import { createTrafficLight } from '../models/props/TrafficLight.js';
 import { createInstancedProps } from '../models/props/InstancedProps.js';
+import { createBench } from '../models/props/Bench.js';
 import roads from '../../data/map/roads.json';
 
 function streetFurniture() {
@@ -24,12 +25,25 @@ function parkPalms(parks) {
   });
 }
 
+function avenuePalms() {
+  return roads.roads.filter(road => road.width >= 16).flatMap(road => [-1, 1].flatMap(side =>
+    Array.from({ length: 9 }, (_, index) => {
+      const along = -280 + index * 70; const offset = road.width / 2 + 8;
+      return road.axis === 'z'
+        ? { x: road.at + side * offset, z: along, scale: 0.72 }
+        : { x: along, z: road.at + side * offset, scale: 0.72 };
+    })));
+}
+
+function parkBenches(parks) {
+  return parks.flatMap(park => [-1, 1].map((side, index) => ({
+    x: park.x + side * park.size * 0.24, z: park.z, rotation: index * Math.PI, scale: 1
+  })));
+}
+
 export function placeProps(scene, plan) {
-  const lamps = streetFurniture(); const palms = parkPalms(plan.parks);
-  for (const road of roads.roads.filter(item => item.axis === 'z' && item.at === 0)) {
-    for (const z of [168, 224, 280]) for (const side of [-1, 1])
-      palms.push({ x: road.at + side * 16, z, scale: 0.82 });
-  }
+  const lamps = streetFurniture(); const palms = [...parkPalms(plan.parks), ...avenuePalms()];
+  const benches = parkBenches(plan.parks);
   const majorX = roads.roads.filter(road => road.axis === 'z' && road.width >= 16);
   const majorZ = roads.roads.filter(road => road.axis === 'x' && road.width >= 16);
   const signals = majorX.flatMap(xRoad => roads.roads.filter(road => road.axis === 'x')
@@ -39,5 +53,6 @@ export function placeProps(scene, plan) {
   scene.add(createInstancedProps(createPalmTree(), palms));
   scene.add(createInstancedProps(createStreetLight(), lamps));
   scene.add(createInstancedProps(createTrafficLight(), signals));
-  console.info(`[PropsPlacer] Instanced ${palms.length} palms, ${lamps.length} lamps, ${signals.length} signals`);
+  scene.add(createInstancedProps(createBench(), benches));
+  console.info(`[PropsPlacer] Instanced ${palms.length} palms, ${lamps.length} lamps, ${signals.length} signals and ${benches.length} benches`);
 }

@@ -18,6 +18,7 @@ function boot() {
     const input = new InputManager(engine.renderer.domElement);
     const world = new WorldManager(engine.scene); world.build();
     const player = new Player(engine.scene, [0, 0, 10]);
+    player.model.rotation.y = Math.PI;
     const camera = new CameraController(engine.camera, input); camera.follow(player.model);
     const police = new PoliceAI(engine.scene, amount => player.damage(amount));
     const population = new TrafficAI(engine.scene);
@@ -53,7 +54,7 @@ function boot() {
     function startGame() {
       playing = true; paused = false; startScreen.classList.add('hidden');
       controls.start(); camera.follow(player.model);
-      toast('ГОРОД ТВОЙ · ДВА СТИКА ДЛЯ УПРАВЛЕНИЯ');
+      toast('ЛЕВЫЙ СТИК — ДВИЖЕНИЕ · СВАЙП ПО ЭКРАНУ — ОБЗОР');
     }
     function returnToMenu() {
       phone.close(); pauseScreen.classList.remove('open'); helpScreen.classList.remove('open');
